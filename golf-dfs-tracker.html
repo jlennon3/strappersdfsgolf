@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Golf DFS League - 2025 Season</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --pga-red: #C8102E;
+      --pga-blue: #012169;
+      --pga-navy: #001A3D;
+      --golf-green: #1B5E20;
+      --golf-green-light: #2E7D32;
+      --fairway: #4A7C59;
+      --sand: #F4E4C1;
+      --white: #FFFFFF;
+      --off-white: #F8F9FA;
+      --light-gray: #E8EBF0;
+      --gray: #6C757D;
+      --dark: #212529;
+      --gold: #D4AF37;
+      --shadow: rgba(0, 26, 61, 0.1);
+      --shadow-lg: rgba(0, 26, 61, 0.15);
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, var(--off-white) 0%, #E5E9F0 100%);
+      color: var(--dark);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, var(--pga-navy) 0%, var(--pga-blue) 100%);
+      padding: 3rem 2rem;
+      border-radius: 20px;
+      margin-bottom: 2rem;
+      box-shadow: 0 10px 40px var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -10%;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.1) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .header-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .league-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 3rem;
+      font-weight: 900;
+      color: var(--white);
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    .season-subtitle {
+      font-size: 1.25rem;
+      color: var(--gold);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .current-tournament {
+      margin-top: 1.5rem;
+      padding: 1rem 1.5rem;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10px);
+      display: inline-block;
+    }
+
+    .current-tournament-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: rgba(255, 255, 255, 0.7);
+      margin-bottom: 0.25rem;
+    }
+
+    .current-tournament-name {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--white);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      padding: 1rem 2rem;
+      background: var(--white);
+      border: 2px solid transparent;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px var(--shadow);
+    }
+
+    .tab:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px var(--shadow-lg);
+    }
+
+    .tab.active {
+      background: var(--pga-red);
+      color: var(--white);
+      border-color: var(--pga-red);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 4px 20px var(--shadow);
+      margin-bottom: 2rem;
+    }
+
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--pga-blue);
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 3px solid var(--pga-red);
+    }
+
+    /* Dashboard Grid */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: linear-gradient(135deg, var(--white) 0%, var(--off-white) 100%);
+      padding: 1.5rem;
+      border-radius: 12px;
+      border: 2px solid var(--light-gray);
+      transition: all 0.3s ease;
+      text-align: center;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px var(--shadow-lg);
+      border-color: var(--pga-blue);
+    }
+
+    .stat-label {
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--gray);
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--pga-blue);
+    }
+
+    .prize-details {
+      margin-top: 0.75rem;
+      font-size: 0.875rem;
+      color: var(--gray);
+      line-height: 1.6;
+    }
+
+    .stat-value.highlight {
+      color: var(--pga-red);
+    }
+
+    /* Leaderboard */
+    .leaderboard {
+      margin-top: 1.5rem;
+    }
+
+    .leaderboard-row {
+      display: grid;
+      grid-template-columns: 60px 1fr 150px 120px;
+      gap: 1rem;
+      padding: 1rem 1.5rem;
+      margin-bottom: 0.75rem;
+      background: var(--off-white);
+      border-radius: 12px;
+      align-items: center;
+      transition: all 0.3s ease;
+    }
+
+    .leaderboard-row.dashboard {
+      grid-template-columns: 60px 1fr 150px 120px 120px;
+    }
+
+    .leaderboard-row:hover {
+      background: var(--light-gray);
+      transform: translateX(4px);
+    }
+
+    .leaderboard-row.top-3 {
+      background: linear-gradient(135deg, #FFF8E1 0%, #FFECB3 100%);
+      border: 2px solid var(--gold);
+    }
+
+    .rank {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--pga-blue);
+      text-align: center;
+    }
+
+    .rank.first { color: var(--gold); }
+    .rank.second { color: #C0C0C0; }
+    .rank.third { color: #CD7F32; }
+
+    .player-name {
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+
+    .points {
+      font-weight: 700;
+      color: var(--golf-green);
+      text-align: right;
+    }
+
+    .net-money {
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .positive { color: var(--golf-green); }
+    .negative { color: var(--pga-red); }
+
+    /* Table */
+    .data-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      overflow-x: auto;
+      display: block;
+    }
+
+    .data-table thead {
+      background: var(--pga-blue);
+      color: var(--white);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .data-table th {
+      padding: 1rem;
+      text-align: left;
+      font-weight: 700;
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 3px solid var(--pga-red);
+    }
+
+    .data-table td {
+      padding: 1rem;
+      border-bottom: 1px solid var(--light-gray);
+    }
+
+    .data-table tbody tr {
+      transition: background 0.2s ease;
+    }
+
+    .data-table tbody tr:hover {
+      background: var(--off-white);
+    }
+
+    .editable-cell {
+      background: #E3F2FD;
+      padding: 0.5rem;
+      border-radius: 4px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .editable-cell:hover {
+      border-color: var(--pga-blue);
+      background: #BBDEFB;
+    }
+
+    .editable-cell input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: inherit;
+      text-align: center;
+      padding: 0.25rem;
+    }
+
+    /* Aces Pool */
+    .aces-pool-header {
+      background: linear-gradient(135deg, var(--golf-green) 0%, var(--golf-green-light) 100%);
+      color: var(--white);
+      padding: 2rem;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .pool-amount {
+      font-size: 3.5rem;
+      font-weight: 900;
+      font-family: 'Playfair Display', serif;
+      margin: 1rem 0;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .league-title {
+        font-size: 2rem;
+      }
+
+      .leaderboard-row {
+        grid-template-columns: 50px 1fr 100px;
+      }
+
+      .leaderboard-row.dashboard {
+        grid-template-columns: 50px 1fr 100px;
+      }
+
+      .leaderboard-row > div:nth-child(3) {
+        display: none;
+      }
+
+      .leaderboard-row.dashboard > div:nth-child(3),
+      .leaderboard-row.dashboard > div:nth-child(5) {
+        display: none;
+      }
+
+      .tabs {
+        overflow-x: auto;
+      }
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card {
+      animation: fadeIn 0.5s ease;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    /* Week Selector */
+    .week-selector {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .week-btn {
+      padding: 0.75rem 1.25rem;
+      background: var(--white);
+      border: 2px solid var(--light-gray);
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .week-btn:hover {
+      border-color: var(--pga-blue);
+    }
+
+    .week-btn.active {
+      background: var(--pga-red);
+      color: var(--white);
+      border-color: var(--pga-red);
+    }
+
+    .week-btn-number {
+      font-size: 0.75rem;
+      opacity: 0.8;
+    }
+
+    .week-btn-name {
+      font-size: 0.85rem;
+      text-align: center;
+      line-height: 1.2;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="header-content">
+        <h1 class="league-title">Golf DFS League</h1>
+        <div class="season-subtitle">2025 Season • 15 Tournaments</div>
+        <div class="current-tournament">
+          <div class="current-tournament-label">Current Tournament</div>
+          <div class="current-tournament-name" id="currentTournament">Week 2: Genesis Invitational</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('dashboard')">Dashboard</button>
+      <button class="tab" onclick="showTab('standings')">Standings</button>
+      <button class="tab" onclick="showTab('results')">Weekly Results</button>
+      <button class="tab" onclick="showTab('winners')">Winners</button>
+      <button class="tab" onclick="showTab('aces')">Aces Pool</button>
+      <button class="tab" onclick="showTab('financials')">Financials</button>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="tab-content">
+      <div class="dashboard-grid">
+        <div class="stat-card">
+          <div class="stat-label">Current Week</div>
+          <div class="stat-value" id="currentWeek">2</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Weekly Prize Pool</div>
+          <div class="stat-value">$1,800</div>
+          <div class="prize-details">
+            <strong>1st:</strong> $900 • <strong>2nd:</strong> $600 • <strong>3rd:</strong> $300
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Overall Prize Pool</div>
+          <div class="stat-value">$12,000</div>
+          <div class="prize-details">
+            <strong>1st:</strong> $4,800 • <strong>2nd:</strong> $3,600<br>
+            <strong>3rd:</strong> $2,400 • <strong>4th:</strong> $1,200
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Aces Pool</div>
+          <div class="stat-value highlight" id="acesPoolDash">$1,300</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Top 5 Leaderboard</h2>
+        <div class="leaderboard" id="topLeaderboard"></div>
+      </div>
+    </div>
+
+    <!-- Standings -->
+    <div id="standings" class="tab-content hidden">
+      <div class="card">
+        <h2 class="card-title">Season Standings</h2>
+        <div class="leaderboard" id="fullLeaderboard"></div>
+      </div>
+    </div>
+
+    <!-- Weekly Results -->
+    <div id="results" class="tab-content hidden">
+      <div class="card">
+        <h2 class="card-title">Weekly Results & Payouts</h2>
+        <div class="week-selector" id="weekSelector"></div>
+        <div id="resultsTable"></div>
+      </div>
+    </div>
+
+    <!-- Winners Tracker -->
+    <div id="winners" class="tab-content hidden">
+      <div class="card">
+        <h2 class="card-title">Tournament Winners Tracker</h2>
+        <p style="margin-bottom: 2rem; color: var(--gray);">Track which players picked tournament winners each week</p>
+        <div style="overflow-x: auto;">
+          <table class="data-table" id="winnersTable"></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Aces Pool -->
+    <div id="aces" class="tab-content hidden">
+      <div class="card">
+        <div class="aces-pool-header">
+          <div class="stat-label" style="color: rgba(255,255,255,0.9);">Current Aces Pool</div>
+          <div class="pool-amount" id="acesPoolAmount">$1,300</div>
+          <div style="font-size: 0.9rem; opacity: 0.9;">$50 per player • Carries over weekly</div>
+        </div>
+        <div style="padding: 2rem; text-align: center; color: var(--gray);">
+          <p style="font-size: 1.1rem; margin-bottom: 1rem;">Pool splits among players who picked any golfer making a hole-in-one</p>
+          <p>If no aces occur, the pool carries over to the next week</p>
+          <p style="margin-top: 1.5rem; font-weight: 600;">End of season: Player with most tournament wins takes remaining pool</p>
+        </div>
+        
+        <h3 style="margin: 2rem 0 1rem 0; color: var(--pga-blue); font-size: 1.5rem;">Tournament Winners Picked</h3>
+        <div class="leaderboard" id="acesWinnersLeaderboard"></div>
+      </div>
+    </div>
+
+    <!-- Financials -->
+    <div id="financials" class="tab-content hidden">
+      <div class="card">
+        <h2 class="card-title">Player Financials</h2>
+        <div style="overflow-x: auto;">
+          <table class="data-table" id="financialsTable"></table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tournaments = [
+      'AT&T Pebble Beach Pro-Am',
+      'Genesis Invitational',
+      'Arnold Palmer Invitational',
+      'THE PLAYERS Championship',
+      'Masters Tournament',
+      'RBC Heritage',
+      'Cadillac Championship',
+      'PGA Championship',
+      'Memorial Tournament',
+      'U.S. Open',
+      'Travelers Championship',
+      'The Open Championship',
+      'FedEx St. Jude Championship',
+      'BMW Championship',
+      'TOUR Championship'
+    ];
+
+    const tournamentAbbrev = [
+      'Pebble Beach',
+      'Genesis',
+      'Arnold Palmer',
+      'PLAYERS',
+      'Masters',
+      'Heritage',
+      'Cadillac',
+      'PGA Champ',
+      'Memorial',
+      'U.S. Open',
+      'Travelers',
+      'The Open',
+      'St. Jude',
+      'BMW',
+      'TOUR Champ'
+    ];
+
+    const players = [
+      'Barnes', 'Lennon', 'Cosmo', 'Anderson', 'Wag', 'Condry', 'Honky',
+      'Baker', 'Gregorich', 'Toby', 'English', 'Trevino', 'Esajian'
+    ];
+
+    const dkUsernames = {
+      'Barnes': 'jbarnes92',
+      'Lennon': 'hollywizzle',
+      'Cosmo': 'pokercosmo',
+      'Anderson': 'pokergenius',
+      'Wag': 'wags16',
+      'Condry': 'etcon6',
+      'Honky': 'canyonclub1111',
+      'Baker': 'auburndave',
+      'Gregorich': 'markg601',
+      'Toby': 'chepathieves',
+      'English': 'gravytrain27',
+      'Trevino': 'trev-dawg',
+      'Esajian': 'hyeserb'
+    };
+
+    let currentWeek = 2;
+    let selectedWeek = 2;
+    let acesPool = 1300; // $650 from Week 1 + $650 from Week 2 (no aces yet)
+
+    // Initialize data structures
+    let weeklyResults = {};
+    let weeklyStandings = {};
+    let playerWinners = {}; // Track if player picked winner each week
+    let playerPoints = {};
+
+    // Week 1 - AT&T Pebble Beach Pro-Am results
+    weeklyStandings[1] = [
+      { player: 'Barnes', username: 'jbarnes92', points: 629.00, rank: 1, payout: 900 },
+      { player: 'Cosmo', username: 'pokercosmo', points: 618.00, rank: 2, payout: 600 },
+      { player: 'Baker', username: 'auburndave', points: 613.00, rank: 3, payout: 300 },
+      { player: 'Toby', username: 'chepathieves', points: 580.50, rank: 4, payout: 0 },
+      { player: 'Condry', username: 'etcon6', points: 567.50, rank: 5, payout: 0 },
+      { player: 'Lennon', username: 'hollywizzle', points: 562.00, rank: 6, payout: 0 },
+      { player: 'Gregorich', username: 'markg601', points: 562.00, rank: 6, payout: 0 },
+      { player: 'Wag', username: 'wags16', points: 548.50, rank: 8, payout: 0 },
+      { player: 'English', username: 'gravytrain27', points: 541.50, rank: 9, payout: 0 },
+      { player: 'Trevino', username: 'trev-dawg', points: 540.50, rank: 10, payout: 0 },
+      { player: 'Honky', username: 'canyonclub1111', points: 533.00, rank: 11, payout: 0 },
+      { player: 'Esajian', username: 'hyeserb', points: 529.50, rank: 12, payout: 0 },
+      { player: 'Anderson', username: 'pokergenius', points: 529.00, rank: 13, payout: 0 }
+    ];
+
+    // Initialize with zeros
+    players.forEach(player => {
+      weeklyResults[player] = Array(15).fill(0);
+      playerWinners[player] = Array(15).fill(false); // Track if picked winner each week
+      playerPoints[player] = 0;
+    });
+
+    // Populate Week 1 results into weeklyResults
+    weeklyStandings[1].forEach(entry => {
+      weeklyResults[entry.player][0] = entry.payout;
+      playerPoints[entry.player] = entry.points;
+    });
+
+    // Mark Barnes as having picked the tournament winner in Week 1
+    playerWinners['Barnes'][0] = true;
+
+    function showTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.add('hidden');
+      });
+      document.querySelectorAll('.tab').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      document.getElementById(tabName).classList.remove('hidden');
+      event.target.classList.add('active');
+
+      // Refresh data when showing tab
+      if (tabName === 'dashboard') renderDashboard();
+      if (tabName === 'standings') renderStandings();
+      if (tabName === 'results') renderResults();
+      if (tabName === 'winners') renderWinners();
+      if (tabName === 'aces') renderAces();
+      if (tabName === 'financials') renderFinancials();
+    }
+
+    function renderDashboard() {
+      const sorted = getSortedStandings().slice(0, 5);
+      const html = sorted.map((player, idx) => {
+        const rank = idx + 1;
+        const netMoney = calculateNetMoney(player.name);
+        return `
+          <div class="leaderboard-row dashboard ${rank <= 3 ? 'top-3' : ''}">
+            <div class="rank ${rank === 1 ? 'first' : rank === 2 ? 'second' : rank === 3 ? 'third' : ''}">${rank}</div>
+            <div class="player-name">${player.name}</div>
+            <div style="color: var(--gray); font-size: 0.9rem;">@${dkUsernames[player.name]}</div>
+            <div class="points">${player.points.toFixed(1)} pts</div>
+            <div class="net-money ${netMoney >= 0 ? 'positive' : 'negative'}">
+              ${netMoney >= 0 ? '+' : ''}$${Math.abs(netMoney).toLocaleString()}
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('topLeaderboard').innerHTML = html;
+    }
+
+    function renderStandings() {
+      const sorted = getSortedStandings();
+      const html = sorted.map((player, idx) => {
+        const rank = idx + 1;
+        return `
+          <div class="leaderboard-row ${rank <= 3 ? 'top-3' : ''}">
+            <div class="rank ${rank === 1 ? 'first' : rank === 2 ? 'second' : rank === 3 ? 'third' : ''}">${rank}</div>
+            <div class="player-name">${player.name}</div>
+            <div style="color: var(--gray); font-size: 0.9rem;">@${dkUsernames[player.name]}</div>
+            <div class="points">${player.points.toFixed(1)} pts</div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('fullLeaderboard').innerHTML = html;
+    }
+
+    function getSortedStandings() {
+      return players.map(name => ({
+        name,
+        points: playerPoints[name] || 0
+      })).sort((a, b) => b.points - a.points);
+    }
+
+    function calculateNetMoney(player) {
+      const totalWinnings = weeklyResults[player].reduce((sum, val) => sum + val, 0);
+      const buyIn = 3750; // 15 weeks * $250
+      return totalWinnings - buyIn;
+    }
+
+    function renderResults() {
+      // Week selector with tournament names
+      const weekHtml = tournaments.map((t, idx) => `
+        <button class="week-btn ${selectedWeek === idx + 1 ? 'active' : ''}" onclick="selectWeek(${idx + 1})">
+          <div class="week-btn-number">Week ${idx + 1}</div>
+          <div class="week-btn-name">${tournamentAbbrev[idx]}</div>
+        </button>
+      `).join('');
+      document.getElementById('weekSelector').innerHTML = weekHtml;
+
+      // Tournament standings for selected week
+      const standings = weeklyStandings[selectedWeek] || [];
+      
+      if (standings.length === 0) {
+        document.getElementById('resultsTable').innerHTML = `
+          <div style="text-align: center; padding: 3rem; color: var(--gray);">
+            <p style="font-size: 1.25rem; margin-bottom: 0.5rem;">No results yet for Week ${selectedWeek}</p>
+            <p>Results will appear after the tournament concludes</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Tournament summary
+      const tournamentName = tournaments[selectedWeek - 1];
+      const totalPayout = standings.reduce((sum, e) => sum + e.payout, 0);
+      
+      let summaryHtml = `
+        <div style="background: linear-gradient(135deg, var(--pga-blue) 0%, var(--pga-navy) 100%); 
+                    padding: 1.5rem; border-radius: 12px; margin-bottom: 2rem; color: white;">
+          <h3 style="font-size: 1.5rem; margin-bottom: 0.5rem;">${tournamentName}</h3>
+          <div style="display: flex; gap: 2rem; flex-wrap: wrap; margin-top: 1rem;">
+            <div>
+              <div style="opacity: 0.8; font-size: 0.875rem;">Total Prize Pool</div>
+              <div style="font-size: 1.5rem; font-weight: 700;">$${totalPayout.toLocaleString()}</div>
+            </div>
+            <div>
+              <div style="opacity: 0.8; font-size: 0.875rem;">1st Place</div>
+              <div style="font-size: 1.25rem; font-weight: 600;">${standings[0].player} - $900</div>
+            </div>
+            <div>
+              <div style="opacity: 0.8; font-size: 0.875rem;">2nd Place</div>
+              <div style="font-size: 1.25rem; font-weight: 600;">${standings[1].player} - $600</div>
+            </div>
+            <div>
+              <div style="opacity: 0.8; font-size: 0.875rem;">3rd Place</div>
+              <div style="font-size: 1.25rem; font-weight: 600;">${standings[2].player} - $300</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      let tableHtml = `
+        <thead>
+          <tr>
+            <th style="width: 80px; text-align: center;">Rank</th>
+            <th>Player</th>
+            <th>DraftKings</th>
+            <th style="text-align: center;">Fantasy Points</th>
+            <th style="text-align: right;">Payout</th>
+          </tr>
+        </thead>
+        <tbody>
+      `;
+
+      standings.forEach(entry => {
+        const isWinner = entry.payout > 0;
+        tableHtml += `<tr style="${isWinner ? 'background: #FFF8E1;' : ''}">
+          <td style="text-align: center;">
+            <span style="font-size: 1.5rem; font-weight: 700; color: ${
+              entry.rank === 1 ? 'var(--gold)' : 
+              entry.rank === 2 ? '#C0C0C0' : 
+              entry.rank === 3 ? '#CD7F32' : 
+              'var(--pga-blue)'
+            }">
+              ${entry.rank}
+            </span>
+          </td>
+          <td style="font-weight: 600; font-size: 1.1rem;">${entry.player}</td>
+          <td style="color: var(--gray); font-size: 0.9rem;">@${entry.username}</td>
+          <td style="text-align: center; font-weight: 600; color: var(--pga-blue);">${entry.points.toFixed(2)}</td>
+          <td style="text-align: right; font-weight: 700; font-size: 1.1rem; color: ${isWinner ? 'var(--golf-green)' : 'var(--gray)'};">
+            ${entry.payout > 0 ? '$' + entry.payout.toLocaleString() : '-'}
+          </td>
+        </tr>`;
+      });
+
+      tableHtml += '</tbody>';
+      document.getElementById('resultsTable').innerHTML = summaryHtml + '<div style="overflow-x: auto;"><table class="data-table">' + tableHtml + '</table></div>';
+    }
+
+    function selectWeek(week) {
+      selectedWeek = week;
+      renderResults();
+    }
+
+    function renderWinners() {
+      let tableHtml = `
+        <thead>
+          <tr>
+            <th style="width: 60px;">Rank</th>
+            <th>Player</th>
+            <th>DraftKings</th>
+            ${tournaments.map((t, i) => `<th style="text-align: center; min-width: 80px;">Wk ${i + 1}</th>`).join('')}
+            <th style="text-align: center; font-weight: 700;">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+      `;
+
+      players.forEach((player, idx) => {
+        const totalWins = playerWinners[player].filter(w => w).length;
+        tableHtml += `<tr>
+          <td style="text-align: center; font-weight: 700; color: var(--pga-blue);">${idx + 1}</td>
+          <td style="font-weight: 600;">${player}</td>
+          <td style="color: var(--gray); font-size: 0.9rem;">@${dkUsernames[player]}</td>
+          ${playerWinners[player].map((hasWinner, weekIdx) => `
+            <td style="text-align: center;">
+              <div class="editable-cell" onclick="toggleWinner('${player}', ${weekIdx})" style="padding: 0.75rem;">
+                ${hasWinner ? '✓' : '-'}
+              </div>
+            </td>
+          `).join('')}
+          <td style="text-align: center; font-weight: 700; font-size: 1.1rem; color: var(--golf-green);">
+            ${totalWins}
+          </td>
+        </tr>`;
+      });
+
+      tableHtml += '</tbody>';
+      document.getElementById('winnersTable').innerHTML = tableHtml;
+    }
+
+    function toggleWinner(player, weekIdx) {
+      playerWinners[player][weekIdx] = !playerWinners[player][weekIdx];
+      renderWinners();
+      renderAces(); // Update Aces Pool winners standings
+    }
+
+    function renderAces() {
+      document.getElementById('acesPoolAmount').textContent = '$' + acesPool.toLocaleString();
+      document.getElementById('acesPoolDash').textContent = '$' + acesPool.toLocaleString();
+      
+      // Render winners standings
+      const winnersStandings = players.map(player => ({
+        player,
+        wins: playerWinners[player].filter(w => w).length
+      })).sort((a, b) => b.wins - a.wins); // Sort by most wins
+
+      const winnersHtml = winnersStandings.map((data, idx) => {
+        return `
+          <div class="leaderboard-row" style="grid-template-columns: 60px 1fr 150px 120px;">
+            <div style="text-align: center; font-weight: 700; font-size: 1.25rem; color: var(--pga-blue);">${idx + 1}</div>
+            <div class="player-name">${data.player}</div>
+            <div style="color: var(--gray); font-size: 0.9rem;">@${dkUsernames[data.player]}</div>
+            <div style="text-align: center; font-weight: 700; font-size: 1.25rem; color: var(--golf-green);">${data.wins}</div>
+          </div>
+        `;
+      }).join('');
+      
+      document.getElementById('acesWinnersLeaderboard').innerHTML = winnersHtml;
+    }
+
+    function renderFinancials() {
+      let tableHtml = `
+        <thead>
+          <tr>
+            <th>Player</th>
+            <th>DraftKings</th>
+            <th style="text-align: right;">Buy-In</th>
+            <th style="text-align: right;">Weekly Winnings</th>
+            <th style="text-align: right;">Aces Winnings</th>
+            <th style="text-align: right;">Season Long Winnings</th>
+            <th style="text-align: right;">Net</th>
+          </tr>
+        </thead>
+        <tbody>
+      `;
+
+      // Calculate net for each player and sort by net (highest to lowest)
+      const playerFinancials = players.map(player => {
+        const weeklyWinnings = weeklyResults[player].reduce((a, b) => a + b, 0);
+        const buyIn = -3750;
+        const acesWinnings = 0;
+        const seasonLongWinnings = 0;
+        const net = buyIn + weeklyWinnings + acesWinnings + seasonLongWinnings;
+        
+        return {
+          player,
+          weeklyWinnings,
+          buyIn,
+          acesWinnings,
+          seasonLongWinnings,
+          net
+        };
+      }).sort((a, b) => b.net - a.net); // Sort highest to lowest
+
+      playerFinancials.forEach(data => {
+        tableHtml += `<tr>
+          <td style="font-weight: 600;">${data.player}</td>
+          <td style="color: var(--gray); font-size: 0.9rem;">@${dkUsernames[data.player]}</td>
+          <td style="text-align: right; color: var(--pga-red);">-$3,750</td>
+          <td style="text-align: right;">$${data.weeklyWinnings.toLocaleString()}</td>
+          <td style="text-align: right;">$${data.acesWinnings.toLocaleString()}</td>
+          <td style="text-align: right; color: var(--gray);">-</td>
+          <td style="text-align: right; font-weight: 700; color: ${data.net >= 0 ? 'var(--golf-green)' : 'var(--pga-red)'};">
+            ${data.net >= 0 ? '+' : '-'}$${Math.abs(data.net).toLocaleString()}
+          </td>
+        </tr>`;
+      });
+
+      tableHtml += '</tbody>';
+      document.getElementById('financialsTable').innerHTML = tableHtml;
+    }
+
+    // Initialize
+    renderDashboard();
+    renderResults();
+    renderWinners();
+    renderAces();
+    renderFinancials();
+  </script>
+</body>
+</html>
